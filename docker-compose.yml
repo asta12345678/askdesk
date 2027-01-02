@@ -1,0 +1,34 @@
+services:
+
+  api:
+    build: .
+    container_name: askdesk_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: askdesk_db
+    environment:
+      POSTGRES_USER: askdesk
+      POSTGRES_PASSWORD: askdesk_dev_password
+      POSTGRES_DB: askdesk
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U askdesk -d askdesk"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
